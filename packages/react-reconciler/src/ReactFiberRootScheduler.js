@@ -81,7 +81,7 @@ import {
   resetNestedUpdateFlag,
   syncNestedUpdateFlag,
 } from './ReactProfilerTimer';
-import {peekEntangledActionLane} from './ReactFiberAsyncAction';
+import {peekEntangledActionThenable} from './ReactFiberAsyncAction';
 
 import noop from 'shared/noop';
 import reportGlobalError from 'shared/reportGlobalError';
@@ -695,32 +695,32 @@ function scheduleImmediateRootScheduleTask() {
   }
 }
 
-export function requestTransitionLane(
-  // This argument isn't used, it's only here to encourage the caller to
-  // check that it's inside a transition before calling this function.
-  // TODO: Make this non-nullable. Requires a tweak to useOptimistic.
-  transition: Transition | null,
-): Lane {
-  // The algorithm for assigning an update to a lane should be stable for all
-  // updates at the same priority within the same event. To do this, the
-  // inputs to the algorithm must be the same.
-  //
-  // The trick we use is to cache the first of each of these inputs within an
-  // event. Then reset the cached values once we can be sure the event is
-  // over. Our heuristic for that is whenever we enter a concurrent work loop.
-  if (currentEventTransitionLane === NoLane) {
-    // All transitions within the same event are assigned the same lane.
-    const actionScopeLane = peekEntangledActionLane();
-    currentEventTransitionLane =
-      actionScopeLane !== NoLane
-        ? // We're inside an async action scope. Reuse the same lane.
-          actionScopeLane
-        : // We may or may not be inside an async action scope. If we are, this
-          // is the first update in that scope. Either way, we need to get a
-          // fresh transition lane.
-          claimNextTransitionUpdateLane();
+// Each renderer assigns its own lane. Nested calls share the outer operation.
+const operationLanes = new WeakMap<Transition, Lane>();
+
+export function requestTransitionLane(transition: Transition | null): Lane {
+  while (transition != null && transition.parent != null) {
+    transition = transition.parent;
   }
-  return currentEventTransitionLane;
+  let lane = transition === null ? undefined : operationLanes.get(transition);
+  if (lane === undefined) {
+    // Skip lanes with unfinished Actions. If every bit is busy, fall back
+    // to grouping work on the first one (the pool is finite).
+    const first = claimNextTransitionUpdateLane();
+    lane = first;
+    while (peekEntangledActionThenable(lane) !== null) {
+      lane = claimNextTransitionUpdateLane();
+      if (lane === first) {
+        break;
+      }
+    }
+    if (transition !== null) {
+      operationLanes.set(transition, lane);
+    }
+  }
+  // Keep event bookkeeping for popstate, not for assigning new work.
+  currentEventTransitionLane |= lane;
+  return lane;
 }
 
 export function didCurrentEventScheduleTransition(): boolean {

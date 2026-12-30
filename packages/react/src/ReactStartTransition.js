@@ -7,6 +7,7 @@
  * @flow
  */
 
+import {callWithToken, type TransitionToken} from 'shared/ReactTransitionScope';
 import type {Fiber} from 'react-reconciler/src/ReactInternalTypes';
 import type {
   StartTransitionOptions,
@@ -28,6 +29,7 @@ import reportGlobalError from 'shared/reportGlobalError';
 import noop from 'shared/noop';
 
 export type Transition = {
+  parent?: Transition | null,
   types: null | TransitionTypes, // enableViewTransition
   gesture: null | GestureProvider, // enableGestureTransition
   name: null | string, // enableTransitionTracing only
@@ -43,11 +45,11 @@ function releaseAsyncTransition() {
 }
 
 export function startTransition(
-  scope: () => void,
+  scope: TransitionToken => mixed,
   options?: StartTransitionOptions,
 ): void {
   const prevTransition = ReactSharedInternals.T;
-  const currentTransition: Transition = {} as any;
+  const currentTransition: Transition = {parent: prevTransition} as any;
   if (enableViewTransition) {
     currentTransition.types =
       prevTransition !== null
@@ -73,14 +75,13 @@ export function startTransition(
   ReactSharedInternals.T = currentTransition;
 
   try {
-    const returnValue = scope();
+    const returnValue = callWithToken(currentTransition, scope);
     const onStartTransitionFinish = ReactSharedInternals.S;
     if (onStartTransitionFinish !== null) {
       onStartTransitionFinish(currentTransition, returnValue);
     }
     if (
       typeof returnValue === 'object' &&
-      // $FlowFixMe[invalid-compare]
       returnValue !== null &&
       typeof returnValue.then === 'function'
     ) {

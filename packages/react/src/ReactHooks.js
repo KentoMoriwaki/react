@@ -7,6 +7,7 @@
  * @flow
  */
 
+import type {TransitionToken} from 'shared/ReactTransitionScope';
 import type {Dispatcher} from 'react-reconciler/src/ReactInternalTypes';
 import type {
   ReactContext,
@@ -169,7 +170,10 @@ export function useDebugValue<T>(
 
 export function useTransition(): [
   boolean,
-  (callback: () => void, options?: StartTransitionOptions) => void,
+  (
+    callback: (TransitionToken) => mixed,
+    options?: StartTransitionOptions,
+  ) => void,
 ] {
   const dispatcher = resolveDispatcher();
   return dispatcher.useTransition();
@@ -232,7 +236,7 @@ export function useOptimistic<S, A>(
 }
 
 export function useActionState<S, P>(
-  action: (Awaited<S>, P) => S,
+  action: (Awaited<S>, P, tx?: TransitionToken) => S,
   initialState: Awaited<S>,
   permalink?: string,
 ): [Awaited<S>, (P) => void, boolean] {

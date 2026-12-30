@@ -7,6 +7,7 @@
  * @flow
  */
 
+import type {TransitionToken} from 'shared/ReactTransitionScope';
 import type {
   RefObject,
   ReactContext,
@@ -429,7 +430,10 @@ export type Dispatcher = {
   useDeferredValue<T>(value: T, initialValue?: T): T,
   useTransition(): [
     boolean,
-    (callback: () => void, options?: StartTransitionOptions) => void,
+    (
+      callback: (TransitionToken) => mixed,
+      options?: StartTransitionOptions,
+    ) => void,
   ],
   useSyncExternalStore<T>(
     subscribe: (() => void) => () => void,
@@ -445,7 +449,7 @@ export type Dispatcher = {
     reducer: ?(S, A) => S,
   ) => [S, (A) => void],
   useFormState: <S, P>(
-    action: (Awaited<S>, P) => S,
+    action: (Awaited<S>, P, tx?: TransitionToken) => S,
     initialState: Awaited<S>,
     permalink?: string,
   ) => [Awaited<S>, (P) => void, boolean],

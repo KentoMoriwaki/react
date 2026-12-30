@@ -150,9 +150,9 @@ import {
   SuspenseActionException,
 } from './ReactFiberThenable';
 import type {ThenableState} from './ReactFiberThenable';
+import {callWithToken, type TransitionToken} from 'shared/ReactTransitionScope';
 import type {Transition} from 'react/src/ReactStartTransition';
 import {
-  peekEntangledActionLane,
   peekEntangledActionThenable,
   chainThenableValue,
 } from './ReactFiberAsyncAction';
@@ -1376,7 +1376,7 @@ function updateReducerImpl<S, A>(
     let newBaseQueueFirst = null;
     let newBaseQueueLast: Update<S, A> | null = null;
     let update = first;
-    let didReadFromEntangledAsyncAction = false;
+    let pendingAction: Thenable<void> | null = null;
     do {
       // An extra OffscreenLane bit is added to updates that were made to
       // a hidden tree, so that we can distinguish them from updates that were
@@ -1471,9 +1471,8 @@ function updateReducerImpl<S, A>(
           // Check if this update is part of a pending async action. If so,
           // we'll need to suspend until the action has finished, so that it's
           // batched together with future updates in the same action.
-          if (updateLane === peekEntangledActionLane()) {
-            didReadFromEntangledAsyncAction = true;
-          }
+          pendingAction =
+            pendingAction || peekEntangledActionThenable(updateLane);
         } else {
           // This is an optimistic update. If the "revert" priority is
           // sufficient, don't apply the update. Otherwise, apply the update,
@@ -1488,9 +1487,8 @@ function updateReducerImpl<S, A>(
             // Check if this update is part of a pending async action. If so,
             // we'll need to suspend until the action has finished, so that it's
             // batched together with future updates in the same action.
-            if (revertLane === peekEntangledActionLane()) {
-              didReadFromEntangledAsyncAction = true;
-            }
+            pendingAction =
+              pendingAction || peekEntangledActionThenable(revertLane);
             continue;
           } else {
             const clone: Update<S, A> = {
@@ -1553,22 +1551,11 @@ function updateReducerImpl<S, A>(
     // different from the current state.
     if (!is(newState, hook.memoizedState)) {
       markWorkInProgressReceivedUpdate();
-
-      // Check if this update is part of a pending async action. If so, we'll
-      // need to suspend until the action has finished, so that it's batched
-      // together with future updates in the same action.
-      // TODO: Once we support hooks inside useMemo (or an equivalent
-      // memoization boundary like Forget), hoist this logic so that it only
-      // suspends if the memo boundary produces a new value.
-      if (didReadFromEntangledAsyncAction) {
-        const entangledActionThenable = peekEntangledActionThenable();
-        if (entangledActionThenable !== null) {
-          // TODO: Instead of the throwing the thenable directly, throw a
-          // special object like `use` does so we can detect if it's captured
-          // by userspace.
-          throw entangledActionThenable;
-        }
-      }
+    }
+    // Even if two optimistic values are equal (e.g. pending=true twice),
+    // do not discard one operation's revert while it is still running.
+    if (pendingAction !== null) {
+      throw pendingAction;
     }
 
     hook.memoizedState = newState;
@@ -2084,15 +2071,12 @@ type ActionStateQueue<S, P> = {
 type ActionStateQueueNode<S, P> = {
   payload: P,
   // This is the action implementation at the time it was dispatched.
-  action: (Awaited<S>, P) => S,
+  action: (Awaited<S>, P, tx?: TransitionToken) => S,
   // This is never null because it's part of a circular linked list.
   next: ActionStateQueueNode<S, P>,
 
-  // Whether or not the action was dispatched as part of a transition. We use
-  // this to restore the transition context when the queued action is run. Once
-  // we're able to track parallel async actions, this should be updated to
-  // represent the specific transition instance the action is associated with.
-  isTransition: boolean,
+  // Remember the dispatching operation even when execution is queued.
+  transition: Transition | null,
 
   // Implements the Thenable interface. We use it to suspend until the action
   // finishes.
@@ -2124,7 +2108,7 @@ function dispatchActionState<S, P>(
     payload,
     action: currentAction,
     next: null as any, // circular
-    isTransition: true,
+    transition: ReactSharedInternals.T,
 
     status: 'pending',
     value: null,
@@ -2141,19 +2125,13 @@ function dispatchActionState<S, P>(
 
   // Check if we're inside a transition. If so, we'll need to restore the
   // transition context when the action is run.
-  const prevTransition = ReactSharedInternals.T;
-  if (prevTransition !== null) {
+  if (actionNode.transition !== null) {
     // Optimistically update the pending state, similar to useTransition.
-    // This will be reverted automatically when all actions are finished.
+    // Revert this dispatch's pending flag with its operation.
     setPendingState(true);
-    // `actionNode` is a thenable that resolves to the return value of
-    // the action.
-    setState(actionNode);
-  } else {
-    // This is not a transition.
-    actionNode.isTransition = false;
-    setState(actionNode);
   }
+  // The node itself is a thenable for the action result.
+  setState(actionNode);
 
   const last = actionQueue.pending;
   if (last === null) {
@@ -2183,37 +2161,14 @@ function runActionStateAction<S, P>(
   const payload = node.payload;
   const prevState = actionQueue.state;
 
-  if (node.isTransition) {
-    // The original dispatch was part of a transition. We restore its
-    // transition context here.
-
-    // This is a fork of startTransition
+  const currentTransition = node.transition;
+  if (currentTransition !== null) {
     const prevTransition = ReactSharedInternals.T;
-    const currentTransition: Transition = {} as any;
-    if (enableViewTransition) {
-      currentTransition.types =
-        prevTransition !== null
-          ? // If we're a nested transition, we should use the same set as the parent
-            // since we're conceptually always joined into the same entangled transition.
-            // In practice, this only matters if we add transition types in the inner
-            // without setting state. In that case, the inner transition can finish
-            // without waiting for the outer.
-            prevTransition.types
-          : null;
-    }
-    if (enableGestureTransition) {
-      currentTransition.gesture = null;
-    }
-    if (enableTransitionTracing) {
-      currentTransition.name = null;
-      currentTransition.startTime = -1;
-    }
-    if (__DEV__) {
-      currentTransition._updatedFibers = new Set();
-    }
     ReactSharedInternals.T = currentTransition;
     try {
-      const returnValue = action(prevState, payload);
+      const returnValue = callWithToken(currentTransition, tx =>
+        action(prevState, payload, tx),
+      );
       const onStartTransitionFinish = ReactSharedInternals.S;
       if (onStartTransitionFinish !== null) {
         onStartTransitionFinish(currentTransition, returnValue);
@@ -2222,39 +2177,7 @@ function runActionStateAction<S, P>(
     } catch (error) {
       onActionError(actionQueue, node, error);
     } finally {
-      if (prevTransition !== null && currentTransition.types !== null) {
-        // If we created a new types set in the inner transition, we transfer it to the parent
-        // since they should share the same set. They're conceptually entangled.
-        if (__DEV__) {
-          if (
-            prevTransition.types !== null &&
-            prevTransition.types !== currentTransition.types
-          ) {
-            // Just assert that assumption holds that we're not overriding anything.
-            console.error(
-              'We expected inner Transitions to have transferred the outer types set and ' +
-                'that you cannot add to the outer Transition while inside the inner.' +
-                'This is a bug in React.',
-            );
-          }
-        }
-        prevTransition.types = currentTransition.types;
-      }
       ReactSharedInternals.T = prevTransition;
-
-      if (__DEV__) {
-        if (prevTransition === null && currentTransition._updatedFibers) {
-          const updatedFibersCount = currentTransition._updatedFibers.size;
-          currentTransition._updatedFibers.clear();
-          if (updatedFibersCount > 10) {
-            console.warn(
-              'Detected a large number of updates inside startTransition. ' +
-                'If this is due to a subscription please re-write it to use React provided hooks. ' +
-                'Otherwise concurrent mode guarantees are off the table.',
-            );
-          }
-        }
-      }
     }
   } else {
     // The original dispatch was not part of a transition.
@@ -2294,7 +2217,7 @@ function handleActionReturnValue<S, P>(
     );
 
     if (__DEV__) {
-      if (!node.isTransition) {
+      if (node.transition === null) {
         console.error(
           'An async function with useActionState was called outside of a transition. ' +
             'This is likely not what you intended (for example, isPending will not update ' +
@@ -3119,7 +3042,7 @@ function startTransition<S>(
   queue: UpdateQueue<S | Thenable<S>, BasicStateAction<S | Thenable<S>>>,
   pendingState: S,
   finishedState: S,
-  callback: () => mixed,
+  callback: TransitionToken => mixed,
   options?: StartTransitionOptions,
 ): void {
   const previousPriority = getCurrentUpdatePriority();
@@ -3128,7 +3051,7 @@ function startTransition<S>(
   );
 
   const prevTransition = ReactSharedInternals.T;
-  const currentTransition: Transition = {} as any;
+  const currentTransition: Transition = {parent: prevTransition} as any;
   if (enableViewTransition) {
     currentTransition.types =
       prevTransition !== null
@@ -3152,30 +3075,42 @@ function startTransition<S>(
     currentTransition._updatedFibers = new Set();
   }
 
-  // We don't really need to use an optimistic update here, because we
-  // schedule a second "revert" update below (which we use to suspend the
-  // transition until the async action scope has finished). But we'll use an
-  // optimistic update anyway to make it less likely the behavior accidentally
-  // diverges; for example, both an optimistic update and this one should
-  // share the same lane.
+  // Each pending=true is temporary. Reverting just this update leaves
+  // pending=true while another call on the same hook is still outstanding.
+  function finish(result: S | Thenable<S>) {
+    const isForm = fiber.tag === HostComponent;
+    // A hook completion is a check, not a replacement with false. A later
+    // success must not overwrite an earlier failure. Form status still uses
+    // its existing replacement semantics.
+    const check = (previous: S | Thenable<S>) => {
+      if (
+        typeof result === 'object' &&
+        result !== null &&
+        result.status === 'rejected'
+      ) {
+        throw result.reason;
+      }
+      return previous;
+    };
+    dispatchSetStateInternal(
+      fiber,
+      queue,
+      isForm ? result : check,
+      requestUpdateLane(fiber),
+      isForm,
+    );
+  }
+
   ReactSharedInternals.T = currentTransition;
   dispatchOptimisticSetState(fiber, false, queue, pendingState);
 
   try {
-    const returnValue = callback();
+    const returnValue = callWithToken(currentTransition, callback);
     const onStartTransitionFinish = ReactSharedInternals.S;
     if (onStartTransitionFinish !== null) {
       onStartTransitionFinish(currentTransition, returnValue);
     }
 
-    // Check if we're inside an async action scope. If so, we'll entangle
-    // this new action with the existing scope.
-    //
-    // If we're not already inside an async action scope, and this action is
-    // async, then we'll create a new async scope.
-    //
-    // In the async case, the resulting render will suspend until the async
-    // action scope has finished.
     if (
       returnValue !== null &&
       typeof returnValue === 'object' &&
@@ -3190,38 +3125,20 @@ function startTransition<S>(
       // Create a thenable that resolves to `finishedState` once the async
       // action has completed.
       const thenableForFinishedState = chainThenableValue(
-        thenable,
+        thenable as any as Thenable<S>,
         finishedState,
       );
-      dispatchSetStateInternal(
-        fiber,
-        queue,
-        thenableForFinishedState as any,
-        requestUpdateLane(fiber),
-      );
+      finish(thenableForFinishedState);
     } else {
-      dispatchSetStateInternal(
-        fiber,
-        queue,
-        finishedState,
-        requestUpdateLane(fiber),
-      );
+      finish(finishedState);
     }
   } catch (error) {
-    // This is a trick to get the `useTransition` hook to rethrow the error.
-    // When it unwraps the thenable with the `use` algorithm, the error
-    // will be thrown.
     const rejectedThenable: RejectedThenable<S> = {
       then() {},
       status: 'rejected',
       reason: error,
     };
-    dispatchSetStateInternal(
-      fiber,
-      queue,
-      rejectedThenable,
-      requestUpdateLane(fiber),
-    );
+    finish(rejectedThenable);
   } finally {
     setCurrentUpdatePriority(previousPriority);
 
@@ -3424,7 +3341,10 @@ export function requestFormReset(formFiber: Fiber) {
 
 function mountTransition(): [
   boolean,
-  (callback: () => void, options?: StartTransitionOptions) => void,
+  (
+    callback: (TransitionToken) => mixed,
+    options?: StartTransitionOptions,
+  ) => void,
 ] {
   const stateHook = mountStateImpl(false as Thenable<boolean> | boolean);
   // The `start` method never changes.
@@ -3442,7 +3362,10 @@ function mountTransition(): [
 
 function updateTransition(): [
   boolean,
-  (callback: () => void, options?: StartTransitionOptions) => void,
+  (
+    callback: (TransitionToken) => mixed,
+    options?: StartTransitionOptions,
+  ) => void,
 ] {
   const [booleanOrThenable] = updateState(false);
   const hook = updateWorkInProgressHook();
@@ -3457,7 +3380,10 @@ function updateTransition(): [
 
 function rerenderTransition(): [
   boolean,
-  (callback: () => void, options?: StartTransitionOptions) => void,
+  (
+    callback: (TransitionToken) => mixed,
+    options?: StartTransitionOptions,
+  ) => void,
 ] {
   const [booleanOrThenable] = rerenderState(false);
   const hook = updateWorkInProgressHook();
@@ -3658,6 +3584,7 @@ function dispatchSetStateInternal<S, A>(
   queue: UpdateQueue<S, A>,
   action: A,
   lane: Lane,
+  entangle: boolean = true,
 ): boolean {
   const update: Update<S, A> = {
     lane,
@@ -3718,7 +3645,9 @@ function dispatchSetStateInternal<S, A>(
     const root = enqueueConcurrentHookUpdate(fiber, queue, update, lane);
     if (root !== null) {
       scheduleUpdateOnFiber(root, fiber, lane);
-      entangleTransitionUpdate(root, queue, lane);
+      if (entangle) {
+        entangleTransitionUpdate(root, queue, lane);
+      }
       return true;
     }
   }
@@ -3735,38 +3664,11 @@ function dispatchOptimisticSetState<S, A>(
 
   if (__DEV__) {
     if (transition === null) {
-      // An optimistic update occurred, but startTransition is not on the stack.
-      // There are two likely scenarios.
-
-      // One possibility is that the optimistic update is triggered by a regular
-      // event handler (e.g. `onSubmit`) instead of an action. This is a mistake
-      // and we will warn.
-
-      // The other possibility is the optimistic update is inside an async
-      // action, but after an `await`. In this case, we can make it "just work"
-      // by associating the optimistic update with the pending async action.
-
-      // Technically it's possible that the optimistic update is unrelated to
-      // the pending action, but we don't have a way of knowing this for sure
-      // because browsers currently do not provide a way to track async scope.
-      // (The AsyncContext proposal, if it lands, will solve this in the
-      // future.) However, this is no different than the problem of unrelated
-      // transitions being grouped together — it's not wrong per se, but it's
-      // not ideal.
-
-      // Once AsyncContext starts landing in browsers, we will provide better
-      // warnings in development for these cases.
-      if (peekEntangledActionLane() !== NoLane) {
-        // There is a pending async action. Don't warn.
-      } else {
-        // There's no pending async action. The most likely cause is that we're
-        // inside a regular event handler (e.g. onSubmit) instead of an action.
-        console.error(
-          'An optimistic state update occurred outside a transition or ' +
-            'action. To fix, move the update to an action, or wrap ' +
-            'with startTransition.',
-        );
-      }
+      console.error(
+        'An optimistic state update occurred outside a transition or ' +
+          'action. To fix, move the update to an action, or wrap ' +
+          'with startTransition.',
+      );
     }
   }
 

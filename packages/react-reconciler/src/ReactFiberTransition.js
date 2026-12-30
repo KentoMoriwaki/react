@@ -12,7 +12,7 @@ import type {
   GestureProvider,
   GestureOptions,
 } from 'shared/ReactTypes';
-import {NoLane, type Lanes} from './ReactFiberLane';
+import type {Lanes} from './ReactFiberLane';
 import type {StackCursor} from './ReactFiberStack';
 import type {Cache, SpawnedCachePool} from './ReactFiberCacheComponent';
 import type {Transition} from 'react/src/ReactStartTransition';
@@ -42,10 +42,7 @@ import {
 } from './ReactFiberTransitionTypes';
 
 import ReactSharedInternals from 'shared/ReactSharedInternals';
-import {
-  entangleAsyncAction,
-  peekEntangledActionLane,
-} from './ReactFiberAsyncAction';
+import {entangleAsyncAction, hasPendingActions} from './ReactFiberAsyncAction';
 import {startAsyncTransitionTimer} from './ReactProfilerTimer';
 import {firstScheduledRoot} from './ReactFiberRootScheduler';
 import {
@@ -117,7 +114,7 @@ ReactSharedInternals.S = function onStartTransitionFinishForReconciler(
         queueTransitionTypes(root, transitionTypes);
         root = root.next;
       }
-      if (peekEntangledActionLane() !== NoLane) {
+      if (hasPendingActions()) {
         // If we have entangled, async actions going on, the update associated with
         // these types might come later. We need to save them for later.
         entangleAsyncTransitionTypes(transitionTypes);

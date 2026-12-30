@@ -123,10 +123,7 @@ import {
 import {setIsStrictModeForDevtools} from './ReactFiberDevToolsHook';
 
 import assign from 'shared/assign';
-import {
-  peekEntangledActionLane,
-  peekEntangledActionThenable,
-} from './ReactFiberAsyncAction';
+import {peekEntangledActionThenable} from './ReactFiberAsyncAction';
 
 export type Update<State> = {
   lane: Lane,
@@ -460,7 +457,7 @@ function getStateFromUpdate<State>(
   return prevState;
 }
 
-let didReadFromEntangledAsyncAction: boolean = false;
+let pendingActionLane: Lane = NoLane;
 
 // Each call to processUpdateQueue should be accompanied by a call to this. It's
 // only in a separate function because in updateHostRoot, it must happen after
@@ -473,8 +470,9 @@ export function suspendIfUpdateReadFromEntangledAsyncAction() {
   // TODO: Once we support hooks inside useMemo (or an equivalent
   // memoization boundary like Forget), hoist this logic so that it only
   // suspends if the memo boundary produces a new value.
-  if (didReadFromEntangledAsyncAction) {
-    const entangledActionThenable = peekEntangledActionThenable();
+  if (pendingActionLane !== NoLane) {
+    const entangledActionThenable =
+      peekEntangledActionThenable(pendingActionLane);
     if (entangledActionThenable !== null) {
       // TODO: Instead of the throwing the thenable directly, throw a
       // special object like `use` does so we can detect if it's captured
@@ -490,7 +488,7 @@ export function processUpdateQueue<State>(
   instance: any,
   renderLanes: Lanes,
 ): void {
-  didReadFromEntangledAsyncAction = false;
+  pendingActionLane = NoLane;
 
   // This is always non-null on a ClassComponent or HostRoot
   const queue: UpdateQueue<State> = workInProgress.updateQueue as any;
@@ -597,8 +595,11 @@ export function processUpdateQueue<State>(
         // Check if this update is part of a pending async action. If so,
         // we'll need to suspend until the action has finished, so that it's
         // batched together with future updates in the same action.
-        if (updateLane !== NoLane && updateLane === peekEntangledActionLane()) {
-          didReadFromEntangledAsyncAction = true;
+        if (
+          updateLane !== NoLane &&
+          peekEntangledActionThenable(updateLane) !== null
+        ) {
+          pendingActionLane = updateLane;
         }
 
         if (newLastBaseUpdate !== null) {
