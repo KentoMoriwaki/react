@@ -1,0 +1,482 @@
+{
+  "formatVersion": 1,
+  "plans": {
+    "before": "React 19.3.1",
+    "after": "React 19.3.1 + tx"
+  },
+  "files": {
+    "examples/common.jsx": "import {Component, startTransition, useState} from 'react';\n\nexport async function save(id, base) {\n  const response = await window.transport.save(id, base);\n  if (!response.ok) throw new Error(response.error);\n  return response.value;\n}\n\nexport class Boundary extends Component {\n  state = {error: null};\n  static getDerivedStateFromError(error) {\n    return {error};\n  }\n  render() {\n    return this.state.error ? (\n      <output id={'error' + this.props.id}>{this.state.error.message}</output>\n    ) : (\n      this.props.children\n    );\n  }\n}\n\nexport function Tabs() {\n  const [tab, setTab] = useState('会話');\n  return (\n    <>\n      <button id=\"switch\" onClick={() => startTransition(() => setTab('変更'))}>\n        切替\n      </button>\n      <output id=\"tab\">{tab}</output>\n    </>\n  );\n}\n"
+  },
+  "scenes": {
+    "successTab": {
+      "before": {
+        "file": "examples/independent.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useState, useOptimistic, useTransition} from 'react';\nimport {Boundary, Tabs, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async () => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n\n  return (\n    <section>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n      表示<output id={'shown' + id}>{shown}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </section>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 38,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async () => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/independent.jsx",
+        "source": "import {useState, useOptimistic, useTransition} from 'react';\nimport {Boundary, Tabs, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async tx => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n\n  return (\n    <section>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n      表示<output id={'shown' + id}>{shown}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </section>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async tx => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {}
+      }
+    },
+    "failure": {
+      "before": {
+        "file": "examples/independent.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useState, useOptimistic, useTransition} from 'react';\nimport {Boundary, Tabs, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async () => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n\n  return (\n    <section>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n      表示<output id={'shown' + id}>{shown}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </section>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 38,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async () => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/independent.jsx",
+        "source": "import {useState, useOptimistic, useTransition} from 'react';\nimport {Boundary, Tabs, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async tx => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n\n  return (\n    <section>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n      表示<output id={'shown' + id}>{shown}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </section>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  const [shown, preview] = useOptimistic(stock);\n  const [pending, start] = useTransition();\n\n  function send() {\n    start(async tx => {\n      preview(id === 'A' ? 1 : 10);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {}
+      }
+    },
+    "repeat": {
+      "before": {
+        "file": "examples/repeat.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 38,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/repeat.jsx",
+        "source": "import {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      }
+    },
+    "firstFails": {
+      "before": {
+        "file": "examples/repeat.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 38,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/repeat.jsx",
+        "source": "import {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      }
+    },
+    "firstFailsLate": {
+      "before": {
+        "file": "examples/repeat.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 38,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async () => {\n      add(id);\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/repeat.jsx",
+        "source": "import {useRef, useState, useTransition, useOptimistic} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id=\"send\" onClick={send}>\n        保存\n      </button>\n      保存中<output id=\"pending\">{String(pending)}</output>\n      仮表示<output id=\"busy\">{busy}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  return (\n    <>\n      <Boundary id=\"Button\">\n        <Button setA={setA} setB={setB} />\n      </Boundary>\n      A<output id=\"confirmedA\">{a}</output>B<output id=\"confirmedB\">{b}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function Button({setA, setB}) {\n  const count = useRef(0);\n  const [pending, start] = useTransition();\n  const [busy, add] = useOptimistic('', (s, id) => s + id);\n  function send() {\n    const id = ++count.current === 1 ? 'A' : 'B';\n    const setStock = id === 'A' ? setA : setB;\n    start(async tx => {\n      add(id);\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 13,
+        "props": {}
+      }
+    },
+    "global": {
+      "before": {
+        "file": "examples/global.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  function send() {\n    startTransition(async () => {\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n    </>\n  );\n}\n",
+        "nonblankLines": 31,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  function send() {\n    startTransition(async () => {\n      const saved = await save(id);\n      startTransition(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 8,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/global.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {Boundary, save} from './common';\n\nfunction Stock({id}) {\n  const [stock, setStock] = useState(0);\n  function send() {\n    startTransition(async tx => {\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      確定<output id={'confirmed' + id}>{stock}</output>\n    </>\n  );\n}\n\nexport default function Screen() {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Stock id=\"A\" />\n      </Boundary>\n      <Boundary id=\"B\">\n        <Stock id=\"B\" />\n      </Boundary>\n    </>\n  );\n}\n",
+        "nonblankLines": 31,
+        "screenLogic": "function Stock({id}) {\n  const [stock, setStock] = useState(0);\n  function send() {\n    startTransition(async tx => {\n      const saved = await save(id);\n      tx.run(() => setStock(saved));\n    });\n  }",
+        "screenLogicLines": 8,
+        "props": {}
+      }
+    },
+    "actions": {
+      "before": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {}
+      }
+    },
+    "actionError": {
+      "before": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {}
+      }
+    },
+    "queued": {
+      "before": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {
+          "shared": true
+        }
+      },
+      "after": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {
+          "shared": true
+        }
+      }
+    },
+    "cancelled": {
+      "before": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name) => {\n      await Promise.resolve();\n      startTransition(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {
+          "shared": true
+        }
+      },
+      "after": {
+        "file": "examples/action.jsx",
+        "source": "import {useActionState, startTransition, useState} from 'react';\nimport {Boundary, save, Tabs} from './common';\n\nfunction Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );\n  return (\n    <>\n      {(shared ? ['A', 'B'] : [id]).map(name => (\n        <button\n          key={name}\n          id={name}\n          onClick={() => startTransition(() => dispatch(name))}>\n          保存{name}\n        </button>\n      ))}\n      確定<output id={'confirmed' + id}>{stock}</output>\n      処理<output id={'mirror' + id}>{mirror}</output>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({shared}) {\n  return (\n    <>\n      <Boundary id=\"A\">\n        <Queue id=\"A\" shared={shared} />\n      </Boundary>\n      {!shared && (\n        <Boundary id=\"B\">\n          <Queue id=\"B\" />\n        </Boundary>\n      )}\n      <Tabs />\n    </>\n  );\n}\n",
+        "nonblankLines": 44,
+        "screenLogic": "function Queue({id, shared}) {\n  const [mirror, setMirror] = useState('');\n  const [stock, dispatch, pending] = useActionState(\n    async (previous, name, tx) => {\n      await Promise.resolve();\n      tx.run(() => setMirror(name));\n      const value = await save(name, previous);\n      return previous + value;\n    },\n    0\n  );",
+        "screenLogicLines": 11,
+        "props": {
+          "shared": true
+        }
+      }
+    },
+    "replace": {
+      "before": {
+        "file": "examples/shared.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 35,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "replace"
+        }
+      },
+      "after": {
+        "file": "examples/shared.jsx",
+        "source": "import {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 34,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "replace"
+        }
+      }
+    },
+    "sum": {
+      "before": {
+        "file": "examples/shared.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 35,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "sum"
+        }
+      },
+      "after": {
+        "file": "examples/shared.jsx",
+        "source": "import {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 34,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "sum"
+        }
+      }
+    },
+    "prequeued": {
+      "before": {
+        "file": "examples/shared.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 35,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') startTransition(() => setStock(saved));\n      if (mode === 'sum') startTransition(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "before"
+        }
+      },
+      "after": {
+        "file": "examples/shared.jsx",
+        "source": "import {useState, useTransition, useOptimistic} from 'react';\nimport {save} from './common';\n\nfunction Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }\n  return (\n    <>\n      <button id={id} onClick={send}>\n        保存{id}\n      </button>\n      保存中<output id={'pending' + id}>{String(pending)}</output>\n    </>\n  );\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [shown, add] = useOptimistic(stock, (n, step) => n + step);\n  return (\n    <>\n      確定<output id=\"confirmed\">{stock}</output>\n      表示<output id=\"shown\">{shown}</output>\n      <Button id=\"A\" {...{setStock, add, mode}} />\n      <Button id=\"B\" {...{setStock, add, mode}} />\n    </>\n  );\n}\n",
+        "nonblankLines": 34,
+        "screenLogic": "function Button({id, setStock, add, mode}) {\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      add(id === 'A' ? 1 : 10);\n      if (mode === 'before') setStock(id === 'A' ? 2 : 20);\n      const saved = await save(id);\n      if (mode === 'replace') tx.run(() => setStock(saved));\n      if (mode === 'sum') tx.run(() => setStock(n => n + saved));\n    });\n  }",
+        "screenLogicLines": 11,
+        "props": {
+          "mode": "before"
+        }
+      }
+    },
+    "explicit": {
+      "before": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "explicit"
+        }
+      },
+      "after": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "explicit"
+        }
+      }
+    },
+    "forgot": {
+      "before": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "forgot"
+        }
+      },
+      "after": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "forgot"
+        }
+      }
+    },
+    "fresh": {
+      "before": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "fresh"
+        }
+      },
+      "after": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "fresh"
+        }
+      }
+    },
+    "library": {
+      "before": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "library"
+        }
+      },
+      "after": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "library"
+        }
+      }
+    },
+    "wrapped": {
+      "before": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      const saved = await save('A');\n      if (mode === 'explicit') startTransition(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        startTransition(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => startTransition(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "wrapped"
+        }
+      },
+      "after": {
+        "file": "examples/scope.jsx",
+        "source": "import {useState, useTransition, startTransition} from 'react';\nimport {save} from './common';\n\nasync function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 37,
+        "screenLogic": "function library(setStock, value) {\n  await Promise.resolve();\n  setStock(value);\n}\n\nexport default function Screen({mode}) {\n  const [stock, setStock] = useState(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      const saved = await save('A');\n      if (mode === 'explicit') tx.run(() => setStock(saved));\n      if (mode === 'forgot') setStock(saved);\n      if (mode === 'library') {\n        let task;\n        tx.run(() => {\n          task = library(setStock, saved);\n        });\n        await task;\n      }\n      if (mode === 'wrapped')\n        await library(value => tx.run(() => setStock(value)), saved);\n      if (mode === 'fresh') startTransition(() => setStock(saved));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 25,
+        "props": {
+          "mode": "wrapped"
+        }
+      }
+    },
+    "expired": {
+      "before": {
+        "file": "examples/late.jsx",
+        "source": "import {startTransition, useState, useRef} from 'react';\nimport {save} from './common';\n\nexport default function Screen() {\n  const [stock, setStock] = useState(0);\n  const [error, setError] = useState('');\n  const retry = useRef(null);\n  function send() {\n    startTransition(async () => {\n      const saved = await save('A');\n      startTransition(() => setStock(saved));\n      retry.current = () => startTransition(() => setStock(99));\n    });\n  }\n  function late() {\n    try {\n      retry.current();\n    } catch (e) {\n      setError(e.message);\n    }\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      <button id=\"late\" onClick={late}>\n        後から再使用\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      <output id=\"error\">{error}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 33,
+        "screenLogic": "function Screen() {\n  const [stock, setStock] = useState(0);\n  const [error, setError] = useState('');\n  const retry = useRef(null);\n  function send() {\n    startTransition(async () => {\n      const saved = await save('A');\n      startTransition(() => setStock(saved));\n      retry.current = () => startTransition(() => setStock(99));\n    });\n  }\n  function late() {\n    try {\n      retry.current();\n    } catch (e) {\n      setError(e.message);\n    }\n  }",
+        "screenLogicLines": 18,
+        "props": {}
+      },
+      "after": {
+        "file": "examples/late.jsx",
+        "source": "import {startTransition, useState, useRef} from 'react';\nimport {save} from './common';\n\nexport default function Screen() {\n  const [stock, setStock] = useState(0);\n  const [error, setError] = useState('');\n  const retry = useRef(null);\n  function send() {\n    startTransition(async tx => {\n      const saved = await save('A');\n      tx.run(() => setStock(saved));\n      retry.current = () => tx.run(() => setStock(99));\n    });\n  }\n  function late() {\n    try {\n      retry.current();\n    } catch (e) {\n      setError(e.message);\n    }\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      <button id=\"late\" onClick={late}>\n        後から再使用\n      </button>\n      確定<output id=\"confirmed\">{stock}</output>\n      <output id=\"error\">{error}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 33,
+        "screenLogic": "function Screen() {\n  const [stock, setStock] = useState(0);\n  const [error, setError] = useState('');\n  const retry = useRef(null);\n  function send() {\n    startTransition(async tx => {\n      const saved = await save('A');\n      tx.run(() => setStock(saved));\n      retry.current = () => tx.run(() => setStock(99));\n    });\n  }\n  function late() {\n    try {\n      retry.current();\n    } catch (e) {\n      setError(e.message);\n    }\n  }",
+        "screenLogicLines": 18,
+        "props": {}
+      }
+    },
+    "preview": {
+      "before": {
+        "file": "examples/preview.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useOptimistic, useTransition} from 'react';\nimport {save} from './common';\n\nexport default function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else startTransition(() => preview(2));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      表示<output id=\"shown\">{shown}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 25,
+        "screenLogic": "function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else startTransition(() => preview(2));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 12,
+        "props": {
+          "forget": false
+        }
+      },
+      "after": {
+        "file": "examples/preview.jsx",
+        "source": "import {useOptimistic, useTransition} from 'react';\nimport {save} from './common';\n\nexport default function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else tx.run(() => preview(2));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      表示<output id=\"shown\">{shown}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 24,
+        "screenLogic": "function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else tx.run(() => preview(2));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 12,
+        "props": {
+          "forget": false
+        }
+      }
+    },
+    "previewLost": {
+      "before": {
+        "file": "examples/preview.jsx",
+        "source": "import {startTransition} from 'react';\nimport {useOptimistic, useTransition} from 'react';\nimport {save} from './common';\n\nexport default function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else startTransition(() => preview(2));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      表示<output id=\"shown\">{shown}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 25,
+        "screenLogic": "function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async () => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else startTransition(() => preview(2));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 12,
+        "props": {
+          "forget": true
+        }
+      },
+      "after": {
+        "file": "examples/preview.jsx",
+        "source": "import {useOptimistic, useTransition} from 'react';\nimport {save} from './common';\n\nexport default function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else tx.run(() => preview(2));\n      await save('finish');\n    });\n  }\n  return (\n    <>\n      <button id=\"A\" onClick={send}>\n        保存\n      </button>\n      表示<output id=\"shown\">{shown}</output>\n      保存中<output id=\"pending\">{String(pending)}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 24,
+        "screenLogic": "function Screen({forget}) {\n  const [shown, preview] = useOptimistic(0);\n  const [pending, start] = useTransition();\n  function send() {\n    start(async tx => {\n      preview(1);\n      await save('A');\n      if (forget) preview(2);\n      else tx.run(() => preview(2));\n      await save('finish');\n    });\n  }",
+        "screenLogicLines": 12,
+        "props": {
+          "forget": true
+        }
+      }
+    },
+    "burst3": {
+      "before": {
+        "file": "examples/burst.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {save} from './common';\n\nexport default function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }\n  return (\n    <>\n      <button id=\"burst\" onClick={send}>\n        同時に開始\n      </button>\n      先頭<output id=\"first\">{first}</output>\n      2件目<output id=\"second\">{second}</output>\n      末尾<output id=\"last\">{last}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 27,
+        "screenLogic": "function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }",
+        "screenLogicLines": 14,
+        "props": {
+          "count": 3
+        }
+      },
+      "after": {
+        "file": "examples/burst.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {save} from './common';\n\nexport default function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }\n  return (\n    <>\n      <button id=\"burst\" onClick={send}>\n        同時に開始\n      </button>\n      先頭<output id=\"first\">{first}</output>\n      2件目<output id=\"second\">{second}</output>\n      末尾<output id=\"last\">{last}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 27,
+        "screenLogic": "function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }",
+        "screenLogicLines": 14,
+        "props": {
+          "count": 3
+        }
+      }
+    },
+    "burst11": {
+      "before": {
+        "file": "examples/burst.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {save} from './common';\n\nexport default function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }\n  return (\n    <>\n      <button id=\"burst\" onClick={send}>\n        同時に開始\n      </button>\n      先頭<output id=\"first\">{first}</output>\n      2件目<output id=\"second\">{second}</output>\n      末尾<output id=\"last\">{last}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 27,
+        "screenLogic": "function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }",
+        "screenLogicLines": 14,
+        "props": {
+          "count": 11
+        }
+      },
+      "after": {
+        "file": "examples/burst.jsx",
+        "source": "import {startTransition, useState} from 'react';\nimport {save} from './common';\n\nexport default function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }\n  return (\n    <>\n      <button id=\"burst\" onClick={send}>\n        同時に開始\n      </button>\n      先頭<output id=\"first\">{first}</output>\n      2件目<output id=\"second\">{second}</output>\n      末尾<output id=\"last\">{last}</output>\n    </>\n  );\n}\n",
+        "nonblankLines": 27,
+        "screenLogic": "function Screen({count}) {\n  const [first, setFirst] = useState(0);\n  const [second, setSecond] = useState(0);\n  const [last, setLast] = useState(0);\n  function send() {\n    for (let i = 1; i <= count; i++) {\n      startTransition(async () => {\n        if (i === 1) setFirst(i);\n        if (i === 2) setSecond(i);\n        if (i === count) setLast(i);\n        await save(String(i));\n      });\n    }\n  }",
+        "screenLogicLines": 14,
+        "props": {
+          "count": 11
+        }
+      }
+    }
+  }
+}

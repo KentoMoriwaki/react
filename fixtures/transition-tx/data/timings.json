@@ -1,0 +1,62 @@
+[
+  {
+    "run": 1,
+    "plan": "before",
+    "tabClickMs": 335.2,
+    "tabShownMs": 823.6,
+    "replyBMs": 480,
+    "confirmedBMs": 823.6,
+    "replyAMs": 808.3,
+    "confirmedAMs": 823.6
+  },
+  {
+    "run": 1,
+    "plan": "after",
+    "tabClickMs": 335.2,
+    "tabShownMs": 340.4,
+    "replyBMs": 480,
+    "confirmedBMs": 490.3,
+    "replyAMs": 808.3,
+    "confirmedAMs": 823.6
+  },
+  {
+    "run": 2,
+    "plan": "before",
+    "tabClickMs": 338.3,
+    "tabShownMs": 820.1,
+    "replyBMs": 480,
+    "confirmedBMs": 820.1,
+    "replyAMs": 805.3,
+    "confirmedAMs": 820.1
+  },
+  {
+    "run": 2,
+    "plan": "after",
+    "tabClickMs": 338.3,
+    "tabShownMs": 350,
+    "replyBMs": 480,
+    "confirmedBMs": 484,
+    "replyAMs": 805.3,
+    "confirmedAMs": 820.1
+  },
+  {
+    "run": 3,
+    "plan": "before",
+    "tabClickMs": 335.1,
+    "tabShownMs": 816.6,
+    "replyBMs": 480.2,
+    "confirmedBMs": 816.6,
+    "replyAMs": 808.6,
+    "confirmedAMs": 816.6
+  },
+  {
+    "run": 3,
+    "plan": "after",
+    "tabClickMs": 335.1,
+    "tabShownMs": 350,
+    "replyBMs": 480.2,
+    "confirmedBMs": 483.3,
+    "replyAMs": 808.6,
+    "confirmedAMs": 816.6
+  }
+]

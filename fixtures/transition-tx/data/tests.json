@@ -1,0 +1,105 @@
+{
+  "command": "yarn test-stable --maxWorkers=5",
+  "environment": "development",
+  "before": {
+    "commit": "61aa00df822d0eb76d0362eb8b6fdd3527693efe",
+    "suites": {
+      "passed": 325,
+      "total": 325,
+      "failed": 0
+    },
+    "tests": {
+      "skipped": 23,
+      "passed": 6950,
+      "total": 6973,
+      "failed": 0
+    },
+    "snapshots": {
+      "passed": 291,
+      "total": 291,
+      "failed": 0
+    },
+    "failures": []
+  },
+  "after": {
+    "commit": "feba3b1f9ca7a8a6d174ce6fdf6e3576c9151055",
+    "suites": {
+      "failed": 2,
+      "passed": 323,
+      "total": 325
+    },
+    "tests": {
+      "failed": 15,
+      "skipped": 23,
+      "passed": 6935,
+      "total": 6973
+    },
+    "snapshots": {
+      "passed": 291,
+      "total": 291,
+      "failed": 0
+    },
+    "failures": [
+      {
+        "suite": "ReactDOMForm",
+        "name": "form actions can be asynchronous"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "uncontrolled form inputs are reset after the action completes"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "requestFormReset schedules a form reset after transition completes"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "requestFormReset works with inputs that are not descendants of the form element"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "reset multiple forms in the same transition"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "useFormStatus is activated if startTransition is called inside preventDefault-ed submit event"
+      },
+      {
+        "suite": "ReactDOMForm",
+        "name": "useFormStatus coerces the value of the \"action\" prop"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "multiple async action updates in the same scope are entangled together"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic rebases pending updates on top of passthrough value"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic accepts a custom reducer"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic rebases if the passthrough is updated during a render phase update"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic can update repeatedly in the same async action"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic warns if outside of a transition"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "useOptimistic works with async actions passed to React.startTransition"
+      },
+      {
+        "suite": "ReactAsyncActions",
+        "name": "regression: updates in an action passed to React.startTransition are batched even if there were no updates before the first await"
+      }
+    ]
+  }
+}
